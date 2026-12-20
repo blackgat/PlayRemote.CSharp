@@ -60,6 +60,18 @@ dotnet publish -c Release -r win-x64 --self-contained true -o publish
 - 執行 `run` 動作與辨識指令時用 `cmd.exe /s /c`，不會跳出黑色主控台視窗。
 - 已知限制與 Python 版相同：數字鍵、方向鍵、退格的第一下會漏進目前視窗（Windows 使用者層 API 的極限）。
 
+## 沒有程式碼簽章
+
+[Releases](https://github.com/blackgat/PlayRemote.CSharp/releases) 裡的 `PlayRemote.exe` 沒有數位簽章，所以：
+
+- **SmartScreen**：第一次執行時，Windows 可能跳出「Windows 已保護您的電腦」。確認檔案來源後，按「其他資訊」→「仍要執行」。
+- **防毒軟體誤判**：程式會安裝全域鍵盤 hook、模擬按鍵、執行設定檔裡的指令，這些行為跟鍵盤側錄或惡意程式的特徵相似，部分防毒軟體可能會警告或隔離。需要的話把 exe 加入排除清單。
+- **自己核對檔案**：每個 Release 都附 `SHA256SUMS`，下載後可以比對：
+  ```powershell
+  Get-FileHash .\PlayRemote-0.1.0-win-x64.zip -Algorithm SHA256
+  ```
+- **不放心就自己編譯**：照上面「建置與執行」從原始碼建置，行為完全相同。
+
 ## 授權
 
 MIT，見 [LICENSE](LICENSE)。
