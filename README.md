@@ -1,0 +1,58 @@
+# PlayRemote（C# 版）
+
+C# / .NET 10 port of the Windows part of [playremote](https://github.com/stark640423/playremote) (MIT):
+the PlayRemote BLE voice remote driver with per-key single / double / long-press actions and hold-to-talk voice.
+Everything below is in Traditional Chinese.
+
+---
+
+把原本 Python 版（`gui.py` + `playremote.py` 與其 Windows 層）改寫成 C#，功能與設定檔格式相同，`config.toml` 可以直接沿用。
+
+## 對照
+
+| Python | C# | 說明 |
+|---|---|---|
+| `gui.py`（PySide6） | `UI/MainForm.cs`、`UI/Cards.cs`、`UI/RemoteView.cs`、`UI/ActionDialog.cs`（WinForms） | 設定視窗、系統匣、開機自啟 |
+| `playremote.py`、`gestures.py` | `Core/Driver.cs`、`Core/GestureDetector.cs` | 驅動本體、單擊 / 雙擊 / 長按判定 |
+| `config_store.py`（tomllib） | `Core/Config.cs`（Tomlyn） | 讀寫 `config.toml`，輸出格式與 Python 版一致 |
+| `rawinput.py` | `Win32/RawInputListener.cs`、`Win32/KeyBlocker.cs` | Raw Input、低階鍵盤 hook（先擋後補） |
+| `winio.py` | `Win32/WinIO.cs` | 送組合鍵、Unicode 打字、啟動程式 |
+| asyncio 迴圈 + `pump()` | `Win32/LoopThread.cs` | 輸入執行緒：訊息迴圈、`Post()` / `Delay()` |
+| `audio.py`（`AtvvMic`） | `Ble/AtvvMic.cs` | ATVV 1.0 協定、IMA ADPCM 解碼 |
+| `probe.py` + bleak | `Ble/BleRemote.cs`（WinRT） | 找已配對裝置、連線、GATT 通知 |
+| `virtualmic.py`（sounddevice + pycaw） | `Audio/VirtualMic.cs`（NAudio + IPolicyConfig） | VB-CABLE 虛擬麥克風、切換預設麥克風 |
+
+macOS 版與探測 / 韌體工具（`probe.py`、`atvv_probe.py`、`hidwatch.py`、`fw*.py` 等）沒有移植。
+
+## 建置與執行
+
+需要 .NET 10 SDK（或更新版本）。
+
+```powershell
+dotnet build -c Release
+.\bin\Release\net10.0-windows10.0.19041.0\PlayRemote.exe
+```
+
+參數：
+
+- `--tray`：啟動時只顯示系統匣圖示。
+- `--cli [-v] [--config 路徑]`：命令列驅動（會開一個主控台視窗，Ctrl+C 結束；`-v` 印出所有原始事件）。
+
+打包成單一資料夾（目標電腦不用裝 .NET）：
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -o publish
+```
+
+`config.toml`、`playremote.log`、`captures/` 都放在 exe 旁邊；第一次執行沒有 `config.toml` 時會從 `config.example.toml` 複製一份。
+
+## 和 Python 版的差異
+
+- 同時只允許執行一份（避免兩個鍵盤 hook 讓動作觸發兩次）。Python 版與 C# 版不要同時開。
+- `--cli` 會開新的主控台視窗，而不是印在原本的終端機。
+- 執行 `run` 動作與辨識指令時用 `cmd.exe /s /c`，不會跳出黑色主控台視窗。
+- 已知限制與 Python 版相同：數字鍵、方向鍵、退格的第一下會漏進目前視窗（Windows 使用者層 API 的極限）。
+
+## 授權
+
+MIT，見 [LICENSE](LICENSE)。

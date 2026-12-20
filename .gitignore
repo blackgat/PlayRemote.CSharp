@@ -1,0 +1,6 @@
+bin/
+obj/
+publish/
+captures/
+config.toml
+playremote.log
