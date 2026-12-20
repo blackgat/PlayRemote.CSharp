@@ -8,6 +8,8 @@ Everything below is in Traditional Chinese.
 
 把原本 Python 版（`gui.py` + `playremote.py` 與其 Windows 層）改寫成 C#，功能與設定檔格式相同，`config.toml` 可以直接沿用。
 
+**上游基準**：移植自上游 commit [`0aef58f`](https://github.com/stark640423/playremote/commit/0aef58fcfd44dec32887063ff77c916687c2182a)（2026-12-07，在 `v0.3.8` 之後）。C# 版的版號獨立，不對應上游版號；之後跟上游同步時更新這一行。
+
 ## 對照
 
 | Python | C# | 說明 |
