@@ -4,6 +4,11 @@ C# / .NET 10 port of the Windows part of [playremote](https://github.com/stark64
 the PlayRemote BLE voice remote driver with per-key single / double / long-press actions and hold-to-talk voice.
 Everything below is in Traditional Chinese.
 
+> **Unofficial.** This is an independent C# port. It is not affiliated with or endorsed by the upstream
+> playremote project or its author, or by the maker of the PlayRemote remote.
+>
+> **非官方。** 這是獨立的 C# 移植版，與上游 playremote 專案及其作者、PlayRemote 遙控器的製造商都沒有關係，也未經他們認可。
+
 ---
 
 把原本 Python 版（`gui.py` + `playremote.py` 與其 Windows 層）改寫成 C#，功能與設定檔格式相同，`config.toml` 可以直接沿用。
